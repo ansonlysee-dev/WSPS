@@ -336,7 +336,7 @@ const PIECES_PLAN_PER_DAY = 400;
 const PIECES_OPS_PER_DAY = 425;
 const MONTH_PIECE_CAP_DEFAULT = 10000;
 const AVG_PIECES_PER_STYLE = 5;
-const APP_VERSION = '2026-11-28-current-week-focus';
+const APP_VERSION = '2026-11-30-audit-log-soft-fail';
 const VERSION_SEEN_KEY = 'wsps:last-seen-version';
 
 const SYSTEM_ADMIN_NAME = 'ansonly'; // 「系統管理員」身份只有此姓名可選用（比對時忽略大小寫與空格）
@@ -1372,7 +1372,7 @@ async function flushAuditLogs(){
   const queue=AUDIT_PENDING.slice();
   for(const log of queue){
     try{ await window.firebaseWriteAuditLog(log); AUDIT_PENDING=AUDIT_PENDING.filter(x=>x.id!==log.id); saveAuditOutbox(); }
-    catch(e){ console.warn('獨立 Audit Log 保存失敗',e); setSyncStatus('error','主資料已保存，但 Audit Log 尚未同步'); return; }
+    catch(e){ console.warn('獨立 Audit Log 保存失敗，已保留於本機待重試',e); setSyncStatus('ok','主資料已保存；Audit Log 待同步（不影響主資料）'); return; }
   }
   if(!AUDIT_PENDING.length) setSyncStatus('ok','主資料及 Audit Log 已同步');
 }
