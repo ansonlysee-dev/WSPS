@@ -336,7 +336,7 @@ const PIECES_PLAN_PER_DAY = 400;
 const PIECES_OPS_PER_DAY = 425;
 const MONTH_PIECE_CAP_DEFAULT = 10000;
 const AVG_PIECES_PER_STYLE = 5;
-const APP_VERSION = '2026-12-02-home-month-switch';
+const APP_VERSION = '2026-12-02-home-current-month';
 const VERSION_SEEN_KEY = 'wsps:last-seen-version';
 
 const SYSTEM_ADMIN_NAME = 'ansonly'; // 「系統管理員」身份只有此姓名可選用（比對時忽略大小寫與空格）
@@ -1700,7 +1700,8 @@ function renderExcelHome(){
   const availableWeeks=STATE.weeks.filter(w=>months.some(m=>m.id===w.monthId)).sort((a,b)=>a.startDate.localeCompare(b.startDate));
   const todayWeek=availableWeeks.find(w=>w.startDate<=todayHk&&todayHk<=w.endDate);
   const targetWeek=todayWeek||availableWeeks.find(w=>w.startDate>=todayHk)||availableWeeks[availableWeeks.length-1]||null;
-  if(!VIEW.homeMonthManuallySelected || !VIEW.matrixMonthId || !months.find(m=>m.id===VIEW.matrixMonthId)) VIEW.matrixMonthId=targetWeek?.monthId||defaultMonthId(months);
+  const currentMonth=months.find(m=>m.ym===currentYm());
+  if(!VIEW.homeMonthManuallySelected || !VIEW.matrixMonthId || !months.find(m=>m.id===VIEW.matrixMonthId)) VIEW.matrixMonthId=currentMonth?.id||targetWeek?.monthId||defaultMonthId(months);
   const month=months.find(m=>m.id===VIEW.matrixMonthId), weeks=STATE.weeks.filter(w=>w.monthId===month.id).sort((a,b)=>a.startDate.localeCompare(b.startDate));
   const targetWeekInMonth=targetWeek&&targetWeek.monthId===month.id?targetWeek:null;
   const allBrands=STATE.brands.filter(b=>b.active), brands=allBrands.filter(b=>!VIEW.brandQuery||b.name.toLowerCase().includes(VIEW.brandQuery.toLowerCase()));
