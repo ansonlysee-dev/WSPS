@@ -336,7 +336,7 @@ const PIECES_PLAN_PER_DAY = 400;
 const PIECES_OPS_PER_DAY = 425;
 const MONTH_PIECE_CAP_DEFAULT = 10000;
 const AVG_PIECES_PER_STYLE = 5;
-const APP_VERSION = '2026-12-02-home-current-month';
+const APP_VERSION = '2026-12-05-input-stability';
 const VERSION_SEEN_KEY = 'wsps:last-seen-version';
 
 const SYSTEM_ADMIN_NAME = 'ansonly'; // 「系統管理員」身份只有此姓名可選用（比對時忽略大小寫與空格）
@@ -761,12 +761,12 @@ async function persistNow(opts){
 // 輸入後呼叫：標記有未儲存修改，約 1 秒後寫入雲端；並在下一個畫面週期更新畫面（保留游標）
 function commitEdit(){
   DIRTY = true; DIRTY_SEQ++;
+  NEEDS_RENDER = true;
   const hint = document.getElementById('saveHint');
   if(hint){ hint.textContent = ONLINE ? '儲存中…' : '未連線：修改暫留本機'; hint.classList.add('show'); }
   if(!ONLINE) setSyncStatus('error','目前未連線：修改已暫留，尚未寫入雲端');
   clearTimeout(SAVE_TIMER);
   SAVE_TIMER = setTimeout(()=>{ persist(); }, 1000);
-  setTimeout(renderKeepFocus, 0);
 }
 function renderKeepFocus(){
   const ae = document.activeElement;
